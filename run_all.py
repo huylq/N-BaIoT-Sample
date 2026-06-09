@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from config import build_runtime_config
 from src.data_loader import DataRepository
 from src.evaluation import confusion_matrix_table, dataset_profile_tables
 from src.excel_export import export_excel_workbooks
@@ -19,16 +20,41 @@ from src.utils import ensure_directories, set_random_seed, timestamp_string
 
 def load_config(project_root: Path) -> dict:
     runtime_path = project_root / "outputs" / "runtime_config.json"
-    if not runtime_path.exists():
-        raise FileNotFoundError("Runtime config not found. Please run config.py first.")
-    return json.loads(runtime_path.read_text(encoding="utf-8"))
+    config = build_runtime_config()
+
+    if runtime_path.exists():
+        stored_config = json.loads(runtime_path.read_text(encoding="utf-8"))
+        for key, value in stored_config.items():
+            if key != "paths":
+                config[key] = value
+
+    config["paths"] = build_runtime_config()["paths"]
+    return config
+
+
+def prepare_run_config(config: dict) -> dict:
+    run_id = f"run_{timestamp_string()}"
+    runs_root = Path(config["paths"]["runs_root"])
+    run_root = runs_root / run_id
+
+    config["run_id"] = run_id
+    config["paths"]["run_root"] = str(run_root)
+    config["paths"]["tables_dir"] = str(run_root / "tables")
+    config["paths"]["figures_dir"] = str(run_root / "figures")
+    config["paths"]["audit_dir"] = str(run_root / "audit")
+    config["paths"]["models_dir"] = str(run_root / "models")
+    config["paths"]["logs_dir"] = str(run_root / "logs")
+    return config
 
 
 def main() -> None:
     project_root = Path(__file__).resolve().parent
-    config = load_config(project_root)
+    config = prepare_run_config(load_config(project_root))
     set_random_seed(config["random_seed"])
     ensure_directories(config)
+
+    run_config_path = Path(config["paths"]["run_root"]) / "runtime_config.json"
+    run_config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
 
     repo = DataRepository.from_config(config)
     runner = ExperimentRunner(config=config, repo=repo)
@@ -73,9 +99,10 @@ def main() -> None:
         confusion_tables=confusion_tables,
     )
 
-    summary_path = Path(config["paths"]["logs_dir"]) / f"run_summary_{timestamp_string()}.json"
+    summary_path = Path(config["paths"]["logs_dir"]) / "run_summary.json"
     summary_path.write_text(json.dumps(outputs["summary"], indent=2), encoding="utf-8")
-    print(f"Run completed. Summary written to {summary_path}")
+    print(f"Run completed. Results written to {config['paths']['run_root']}")
+    print(f"Summary written to {summary_path}")
 
 
 if __name__ == "__main__":

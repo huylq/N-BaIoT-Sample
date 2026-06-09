@@ -8,6 +8,7 @@ def build_runtime_config() -> dict:
     project_root = Path(__file__).resolve().parent
     raw_dir = project_root / "data" / "raw"
     output_root = project_root / "outputs"
+    runs_root = output_root / "runs"
 
     config = {
         "project_name": "NBaIoT_FL_2Device_Pilot",
@@ -16,11 +17,7 @@ def build_runtime_config() -> dict:
             "project_root": str(project_root),
             "raw_data_dir": str(raw_dir),
             "output_root": str(output_root),
-            "tables_dir": str(output_root / "tables"),
-            "figures_dir": str(output_root / "figures"),
-            "audit_dir": str(output_root / "audit"),
-            "models_dir": str(output_root / "models"),
-            "logs_dir": str(output_root / "logs"),
+            "runs_root": str(runs_root),
         },
         "devices": [
             "Danmini_Doorbell",
@@ -79,7 +76,7 @@ def main() -> None:
 
     for key, path_str in config["paths"].items():
         path = Path(path_str)
-        if key.endswith("_dir") or key == "output_root":
+        if key.endswith("_dir") or key.endswith("_root"):
             path.mkdir(parents=True, exist_ok=True)
 
     config["detected_files"] = files

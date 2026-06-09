@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import random
 from datetime import datetime
 from pathlib import Path
@@ -15,7 +14,7 @@ def set_random_seed(seed: int) -> None:
 
 def ensure_directories(config: dict) -> None:
     for key, path_str in config["paths"].items():
-        if key.endswith("_dir") or key == "output_root":
+        if key.endswith("_dir") or key.endswith("_root"):
             Path(path_str).mkdir(parents=True, exist_ok=True)
 
 

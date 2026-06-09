@@ -1,0 +1,104 @@
+{
+  "binary": [
+    {
+      "method": "centralized",
+      "accuracy": 0.9957081545064378,
+      "precision": 0.9950166112956811,
+      "recall": 1.0,
+      "f1": 0.9975020815986678
+    },
+    {
+      "method": "fedavg",
+      "accuracy": 0.9935622317596566,
+      "precision": 0.9950041631973355,
+      "recall": 0.9974958263772955,
+      "f1": 0.9962484368486869
+    },
+    {
+      "method": "trust_fed",
+      "accuracy": 0.9935622317596566,
+      "precision": 0.9950041631973355,
+      "recall": 0.9974958263772955,
+      "f1": 0.9962484368486869
+    },
+    {
+      "method": "local_only_Danmini_Doorbell",
+      "accuracy": 0.9957081545064378,
+      "precision": 0.9966666666666667,
+      "recall": 0.998330550918197,
+      "f1": 0.9974979149291076
+    },
+    {
+      "method": "local_only_PT_737E_Security_Camera",
+      "accuracy": 0.9899856938483548,
+      "precision": 0.9900662251655629,
+      "recall": 0.998330550918197,
+      "f1": 0.9941812136325852
+    },
+    {
+      "method": "cross_device_Danmini_Doorbell_to_PT_737E_Security_Camera",
+      "accuracy": 0.8340486409155937,
+      "precision": 0.9918533604887984,
+      "recall": 0.8130217028380634,
+      "f1": 0.8935779816513761
+    },
+    {
+      "method": "cross_device_PT_737E_Security_Camera_to_Danmini_Doorbell",
+      "accuracy": 0.9885550786838341,
+      "precision": 0.9868204283360791,
+      "recall": 1.0,
+      "f1": 0.9933665008291874
+    }
+  ],
+  "multiclass": [
+    {
+      "method": "centralized",
+      "accuracy": 0.8175965665236051,
+      "precision": 0.7577620567927957,
+      "recall": 0.8177777777777777,
+      "f1": 0.7739288980821338
+    },
+    {
+      "method": "fedavg",
+      "accuracy": 0.6816881258941345,
+      "precision": 0.6284046300829882,
+      "recall": 0.681955266955267,
+      "f1": 0.6402948694708933
+    },
+    {
+      "method": "trust_fed",
+      "accuracy": 0.6816881258941345,
+      "precision": 0.6284046300829882,
+      "recall": 0.681955266955267,
+      "f1": 0.6402948694708933
+    },
+    {
+      "method": "local_only_Danmini_Doorbell",
+      "accuracy": 0.8326180257510729,
+      "precision": 0.7695577952998042,
+      "recall": 0.8327705627705628,
+      "f1": 0.7885167009349965
+    },
+    {
+      "method": "local_only_PT_737E_Security_Camera",
+      "accuracy": 0.82689556509299,
+      "precision": 0.7723860612335722,
+      "recall": 0.8270707070707071,
+      "f1": 0.7859934523641791
+    },
+    {
+      "method": "cross_device_Danmini_Doorbell_to_PT_737E_Security_Camera",
+      "accuracy": 0.6351931330472103,
+      "precision": 0.5177847002238872,
+      "recall": 0.6356277056277057,
+      "f1": 0.5438544920356163
+    },
+    {
+      "method": "cross_device_PT_737E_Security_Camera_to_Danmini_Doorbell",
+      "accuracy": 0.5736766809728183,
+      "precision": 0.4841503003531887,
+      "recall": 0.5729870129870129,
+      "f1": 0.44862497938881285
+    }
+  ]
+}
