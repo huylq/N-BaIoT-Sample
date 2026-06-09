@@ -1,0 +1,79 @@
+{
+  "project_name": "NBaIoT_FL_2Device_Pilot",
+  "random_seed": 42,
+  "paths": {
+    "project_root": "/mnt/data/NBaIoT_FL_Step05_Project",
+    "raw_data_dir": "/mnt/data/NBaIoT_FL_Step05_Project/data/raw",
+    "output_root": "/mnt/data/NBaIoT_FL_Step05_Project/outputs",
+    "tables_dir": "/mnt/data/NBaIoT_FL_Step05_Project/outputs/tables",
+    "figures_dir": "/mnt/data/NBaIoT_FL_Step05_Project/outputs/figures",
+    "audit_dir": "/mnt/data/NBaIoT_FL_Step05_Project/outputs/audit",
+    "models_dir": "/mnt/data/NBaIoT_FL_Step05_Project/outputs/models",
+    "logs_dir": "/mnt/data/NBaIoT_FL_Step05_Project/outputs/logs"
+  },
+  "devices": [
+    "Danmini_Doorbell",
+    "PT_737E_Security_Camera"
+  ],
+  "tasks": {
+    "binary": {
+      "enabled": true,
+      "class_names": [
+        "benign",
+        "malicious"
+      ]
+    },
+    "multiclass": {
+      "enabled": true,
+      "class_names": [
+        "benign",
+        "gafgyt_scan",
+        "gafgyt_tcp",
+        "gafgyt_udp",
+        "mirai_ack",
+        "mirai_syn",
+        "mirai_udp"
+      ]
+    }
+  },
+  "split": {
+    "train": 0.6,
+    "val": 0.2,
+    "test": 0.2
+  },
+  "model": {
+    "learning_rate": 0.05,
+    "batch_size": 128,
+    "l2": 0.0001,
+    "centralized_epochs": 80,
+    "local_epochs": 80,
+    "federated_rounds": 8,
+    "federated_local_epochs": 2
+  },
+  "security": {
+    "min_client_train_samples": 128,
+    "min_trust_score": 0.05,
+    "max_delta_norm": 500.0
+  },
+  "export": {
+    "write_models": true,
+    "write_figures": true,
+    "write_excel": true
+  },
+  "detected_files": [
+    "Danmini_Doorbell_sample+500records_mirai_ack.csv",
+    "Danmini_Doorbell_sample_500record_benign_traffic.csv",
+    "Danmini_Doorbell_sample_500records_gafgut_scan.csv",
+    "Danmini_Doorbell_sample_500records_gafgyt_tcp.csv",
+    "Danmini_Doorbell_sample_500records_gafgyt_udp.csv",
+    "Danmini_Doorbell_sample_500records_mirai_syn.csv",
+    "Danmini_Doorbell_sample_500records_mirai_udp.csv",
+    "PT_737E_Security_Camera_sample_500records_benign_traffic.csv",
+    "PT_737E_Security_Camera_sample_500records_gafgyt_scan.csv",
+    "PT_737E_Security_Camera_sample_500records_gafgyt_tcp.csv",
+    "PT_737E_Security_Camera_sample_500records_gafgyt_udp.csv",
+    "PT_737E_Security_Camera_sample_500records_mirai_ack.csv",
+    "PT_737E_Security_Camera_sample_500records_mirai_syn.csv",
+    "PT_737E_Security_Camera_sample_500records_mirai_udp.csv"
+  ]
+}
