@@ -49,6 +49,10 @@ Cấu hình mặc định đọc:
 data/dataset20000/*.csv
 ```
 
+Thư mục `data/dataset20000/` đã được lưu trực tiếp trong repository, vì vậy sau
+khi clone và cài dependencies có thể chạy thực nghiệm ngay mà không cần tải dữ
+liệu từ nguồn khác. Thư mục gồm 89 CSV, tổng dung lượng khoảng 200 MiB.
+
 Bộ dữ liệu đã chuẩn bị gồm 180.000 mẫu:
 
 - 9 thiết bị;
@@ -57,8 +61,9 @@ Bộ dữ liệu đã chuẩn bị gồm 180.000 mẫu:
 - 115 cột đặc trưng số.
 
 Mỗi thiết bị được stratified split theo tỷ lệ 70/15/15. Scaler được fit từ hợp
-của các tập train, không dùng validation hoặc test. Các thư mục raw dung lượng
-lớn `data/full-raw/` và `data/fullraw/` được loại khỏi Git.
+của các tập train, không dùng validation hoặc test. Chỉ bộ dữ liệu 20.000 mẫu
+mỗi thiết bị được version-control; các thư mục raw đầy đủ `data/full-raw/` và
+`data/fullraw/` vẫn được loại khỏi Git.
 
 ## Kết quả G0 đã lưu
 
