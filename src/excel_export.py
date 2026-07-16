@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
 
 import pandas as pd
 from openpyxl import load_workbook
@@ -68,3 +69,70 @@ def export_excel_workbooks(config: dict, outputs: dict, profile_tables: dict, co
         for sheet_name in workbook.sheetnames:
             _style_sheet(workbook[sheet_name])
         workbook.save(workbook_path)
+
+
+def _safe_sheet_name(base: str, used: set[str]) -> str:
+    candidate = base[:31]
+    suffix = 1
+    while candidate in used:
+        tail = f"_{suffix}"
+        candidate = f"{base[:31 - len(tail)]}{tail}"
+        suffix += 1
+    used.add(candidate)
+    return candidate
+
+
+def export_experiment_workbook(config: dict, grid_output: dict) -> Path:
+    """Export the G0-G4 tables, including attribution and multi-seed summaries."""
+    tables_dir = Path(config["paths"]["tables_dir"])
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    workbook_path = tables_dir / "experiment_results.xlsx"
+    used_sheets: set[str] = set()
+
+    with pd.ExcelWriter(workbook_path, engine="openpyxl") as writer:
+        for sheet_name, key in (
+            ("all_seed_runs", "runs"),
+            ("seeds_summary", "seeds_summary"),
+            ("rho_sweep", "rho_sweep"),
+            ("ablation", "ablation"),
+        ):
+            frame = grid_output.get(key, pd.DataFrame())
+            if not isinstance(frame, pd.DataFrame):
+                frame = pd.DataFrame(frame)
+            frame.to_excel(writer, sheet_name=_safe_sheet_name(sheet_name, used_sheets), index=False)
+
+        attribution_by_scenario: dict[str, list[dict]] = {}
+        for run_key, result in grid_output.get("detailed_runs", {}).items():
+            attribution = result.get("attribution")
+            if not attribution:
+                continue
+            scenario = result["scenario"]
+            for row in attribution.get("per_round", []):
+                export_row = dict(row)
+                export_row["flagged_clients"] = json.dumps(export_row.get("flagged_clients", []))
+                export_row.update(
+                    {
+                        "run_key": run_key,
+                        "seed": result["seed"],
+                        "rho": result["rho"],
+                        "malicious_clients": json.dumps(result["malicious_clients"]),
+                        "precision_final": attribution.get("precision_cum"),
+                        "recall_final": attribution.get("recall_cum"),
+                        "time_to_detection": json.dumps(attribution.get("time_to_detection", {})),
+                        "mean_time_to_detection": attribution.get("mean_time_to_detection"),
+                        "false_positive_rate": attribution.get("false_positive_rate"),
+                        "ecobee_false_positive": attribution.get("ecobee_false_positive"),
+                        "audit_correctness": attribution.get("audit_correctness"),
+                    }
+                )
+                attribution_by_scenario.setdefault(scenario, []).append(export_row)
+
+        for scenario, rows in attribution_by_scenario.items():
+            sheet_name = _safe_sheet_name(f"attribution_{scenario}", used_sheets)
+            pd.DataFrame(rows).to_excel(writer, sheet_name=sheet_name, index=False)
+
+    workbook = load_workbook(workbook_path)
+    for sheet_name in workbook.sheetnames:
+        _style_sheet(workbook[sheet_name])
+    workbook.save(workbook_path)
+    return workbook_path

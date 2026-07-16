@@ -11,3 +11,7 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local raw datasets (large, generated/extracted outside source control)
+/data/full-raw/
+/data/fullraw/

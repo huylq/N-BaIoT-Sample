@@ -1,37 +1,61 @@
-# N-BaIoT Federated Learning Pilot Project
+# N-BaIoT Federated Poisoning Experiments
 
-This project implements a real, runnable pilot pipeline for the two-device N-BaIoT sample used in the paper workflow. It is designed for **Step 05** and focuses on correctness, traceability, and reproducibility rather than inflated complexity.
+This repository implements a reproducible nine-client N-BaIoT experiment for
+binary benign/malicious classification.  The model remains the NumPy
+`SoftmaxRegressor`; with 115 features and two output classes, every client update
+has exactly `115 x 2 + 2 = 232` coordinates.
 
-## What this project does
-- Loads the 14 sample CSV files from the two selected devices
-- Normalizes the `gafgut` typo to `gafgyt` during label parsing
-- Builds both **binary** and **multi-class** tasks
-- Trains and evaluates:
-  - centralized baseline
-  - local-only per-device baseline
-  - cross-device generalization baseline
-  - vanilla FedAvg
-  - trust-aware federated aggregation with zero-trust admission checks
-- Writes audit-chain logs for federated rounds
-- Exports tables to Excel and figures to PNG
+## Implemented scenarios
 
-## Project structure
-- `config.py` — creates runtime configuration and validates required files
-- `run_all.py` — runs the full experiment end-to-end
-- `src/data_loader.py` — data assembly, label parsing, splits, pooled scaler
-- `src/model.py` — lightweight softmax regression implemented in NumPy
-- `src/federated.py` — centralized, local, cross-device, FedAvg, trust-aware FL
-- `src/security.py` — trust score, zero-trust admission, blockchain-style audit chain
-- `src/evaluation.py` — metrics and confusion matrices
-- `src/plotting.py` — figures
-- `src/excel_export.py` — Excel export
-- `outputs/` — generated logs, tables, figures, models, and audit files
+| Scenario | Aggregation / defense | Label-flip attack |
+|---|---|---|
+| S1 | centralized, local-only, clean FedAvg, full trust | no |
+| S2 | coordinate mean (`theta += mean(delta_k)`) | yes |
+| S2m | coordinate-wise median | yes |
+| S3 | mean reference + self-reported loss + no memory | yes |
+| S4 | median reference + verifiable-only score + EMA/strike memory | yes |
 
-## How to run
-1. Run `python config.py` once.
-2. Run `python run_all.py`.
+The three S4 ablations (`minus_CT1`, `minus_verif`, `minus_CT3`) and experiment
+groups G0-G4 are configured in `config.py`.  Ecobee is validated as permanently
+honest.  Poisoning changes only malicious-client training labels; validation,
+per-device test sets, and the pooled global test set always remain clean.
 
-## Notes
-- The current sample is a **two-device pilot setting**.
-- The code is structured so a third device can be added by placing its CSV files into `data/raw` and updating the configuration if needed.
-- The classifier is intentionally lightweight so the full pipeline runs reliably on the supplied sample and can be audited easily.
+## Data
+
+The default configuration reads `data/dataset20000/*.csv`: 180,000 rows from
+nine devices, with 10,000 benign and 10,000 malicious samples per device.
+Ennio and Samsung correctly contain Gafgyt attacks only.  Splits are stratified
+70/15/15 per device, and the scaler is fit on the pooled training partitions.
+
+## Run order
+
+Install dependencies into an environment, then run G0 first:
+
+```powershell
+python -m pip install -r requirements.txt
+python run_experiments.py --groups G0
+```
+
+G0 uses all five configured seeds and 50 federated rounds.  It exports the clean
+cosine distribution, update-norm distribution, and nine trust trajectories.
+Review these diagnostics before launching attack groups:
+
+```powershell
+python run_experiments.py --groups G1 G2 G3 G4
+```
+
+The default command without `--groups` also runs G0 only.  Useful controlled
+overrides include `--seeds`, `--rounds`, `--config <schema-v2.json>`, and
+`--no-models`.
+
+Each run is isolated under `outputs/runs/run_<timestamp>/` and contains:
+
+- hash-chained JSONL audit logs with hashed flagged updates;
+- model checkpoints;
+- diagnostic, attribution, robustness, and rho-boundary figures as applicable;
+- `experiment_results.xlsx` with seed runs, mean/std, attribution, rho sweep,
+  and ablation sheets;
+- the exact runtime configuration and a JSON summary.
+
+`run_all.py` remains as a single-seed S1 compatibility entry point.  The main
+G0-G4 workflow is `run_experiments.py`.

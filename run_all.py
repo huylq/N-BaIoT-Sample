@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from config import build_runtime_config
+from config import SCHEMA_VERSION, build_runtime_config
 from src.data_loader import DataRepository
 from src.evaluation import confusion_matrix_table, dataset_profile_tables
 from src.excel_export import export_excel_workbooks
@@ -24,9 +24,12 @@ def load_config(project_root: Path) -> dict:
 
     if runtime_path.exists():
         stored_config = json.loads(runtime_path.read_text(encoding="utf-8"))
-        for key, value in stored_config.items():
-            if key != "paths":
-                config[key] = value
+        if stored_config.get("schema_version") == SCHEMA_VERSION:
+            for key, value in stored_config.items():
+                if key != "paths":
+                    config[key] = value
+        else:
+            print("Ignoring legacy two-device outputs/runtime_config.json; using schema-v2 defaults.")
 
     config["paths"] = build_runtime_config()["paths"]
     return config
