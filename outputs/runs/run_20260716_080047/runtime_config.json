@@ -1,0 +1,147 @@
+{
+  "schema_version": 2,
+  "project_name": "NBaIoT_FL_9Device_Poisoning",
+  "random_seed": 42,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "task": "binary",
+  "paths": {
+    "project_root": "D:\\Repos\\N-BaIoT-Sample",
+    "raw_data_dir": "D:\\Repos\\N-BaIoT-Sample\\data\\dataset20000",
+    "output_root": "D:\\Repos\\N-BaIoT-Sample\\outputs",
+    "runs_root": "D:\\Repos\\N-BaIoT-Sample\\outputs\\runs",
+    "run_root": "D:\\Repos\\N-BaIoT-Sample\\outputs\\runs\\run_20260716_080047",
+    "tables_dir": "D:\\Repos\\N-BaIoT-Sample\\outputs\\runs\\run_20260716_080047\\tables",
+    "figures_dir": "D:\\Repos\\N-BaIoT-Sample\\outputs\\runs\\run_20260716_080047\\figures",
+    "audit_dir": "D:\\Repos\\N-BaIoT-Sample\\outputs\\runs\\run_20260716_080047\\audit",
+    "models_dir": "D:\\Repos\\N-BaIoT-Sample\\outputs\\runs\\run_20260716_080047\\models",
+    "logs_dir": "D:\\Repos\\N-BaIoT-Sample\\outputs\\runs\\run_20260716_080047\\logs"
+  },
+  "devices": [
+    "Danmini_Doorbell",
+    "Ecobee_Thermostat",
+    "Ennio_Doorbell",
+    "Philips_B120N10_Baby_Monitor",
+    "Provision_PT_737E_Security_Camera",
+    "Provision_PT_838_Security_Camera",
+    "Samsung_SNH_1011_N_Webcam",
+    "SimpleHome_XCS7_1002_WHT_Security_Camera",
+    "SimpleHome_XCS7_1003_WHT_Security_Camera"
+  ],
+  "labels": [
+    "benign",
+    "gafgyt_scan",
+    "gafgyt_tcp",
+    "gafgyt_udp",
+    "gafgyt_combo",
+    "gafgyt_junk",
+    "mirai_ack",
+    "mirai_scan",
+    "mirai_syn",
+    "mirai_udp",
+    "mirai_udpplain"
+  ],
+  "tasks": {
+    "binary": {
+      "enabled": true,
+      "class_names": [
+        "benign",
+        "malicious"
+      ]
+    },
+    "multiclass": {
+      "enabled": false,
+      "class_names": [
+        "benign",
+        "gafgyt_scan",
+        "gafgyt_tcp",
+        "gafgyt_udp",
+        "gafgyt_combo",
+        "gafgyt_junk",
+        "mirai_ack",
+        "mirai_scan",
+        "mirai_syn",
+        "mirai_udp",
+        "mirai_udpplain"
+      ]
+    }
+  },
+  "split": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "model": {
+    "learning_rate": 0.01,
+    "batch_size": 64,
+    "l2": 0.0,
+    "centralized_epochs": 20,
+    "local_epochs": 20,
+    "federated_rounds": 50,
+    "federated_local_epochs": 1
+  },
+  "attack": {
+    "enabled": false,
+    "type": "label_flip",
+    "rho": 1.0,
+    "rho_values": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.7,
+      1.0
+    ],
+    "malicious_clients": [
+      5,
+      8,
+      2
+    ]
+  },
+  "security": {
+    "reference": "median",
+    "use_self_reported_loss": false,
+    "use_memory": true,
+    "beta": 0.8,
+    "window_W": 5,
+    "strike_W_neg": 3,
+    "gamma": 2.0,
+    "tau_T": 0.3,
+    "eps": 1e-06,
+    "eps_w": 0.1,
+    "T_init": 0.5,
+    "min_client_train_samples": 500,
+    "norm_gate_multiplier": 3.0
+  },
+  "experiments": {
+    "groups": [
+      "G0"
+    ],
+    "malicious_clients_by_count": {
+      "1": [
+        5
+      ],
+      "2": [
+        5,
+        8
+      ],
+      "3": [
+        5,
+        8,
+        2
+      ]
+    },
+    "diagnostic_warmup_rounds": 5
+  },
+  "export": {
+    "write_models": true,
+    "write_figures": true,
+    "write_excel": true
+  },
+  "run_id": "run_20260716_080047"
+}
