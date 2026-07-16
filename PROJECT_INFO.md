@@ -234,7 +234,8 @@ security:
 - [ ] Chạy được 9 thiết bị, binary, 50 vòng, không lỗi.
 - [ ] 5 kịch bản S1–S4 + S2m cho kết quả; S2 (no defense) suy giảm rõ, S4 phục hồi gần S1.
 - [ ] Attribution: S4 có precision/recall/TTD; S2m/S2 để trống (không phát hiện ai).
-- [ ] **Chẩn đoán G0 trước:** xuất 3 biểu đồ (phân bố cosine, phân bố norm, 9 đường trust khi KHÔNG tấn công) để tôi kiểm Ecobee có bị phạt oan không.
+- [ ] **Chẩn đoán G0 trước:** xuất 3 biểu đồ (phân bố cosine, phân bố norm, 9 đường trust khi KHÔNG tấn công) để xem Ecobee có bị phạt oan không.
+    - Kết luận: Ecobee không dao động nhiều trong khi Camera 1002 rất thì có dẫn đến bị phạt nhiều dù toàn benign
 - [ ] Đồ thị `plot_rho_boundary` (damage vs detection) xuất đúng.
 - [ ] Excel có sheet attribution, rho_sweep, ablation, seeds_summary.
 - [ ] Audit log ghi sự kiện flag kèm hash, chuỗi hash liên kết đúng.
@@ -253,4 +254,3 @@ security:
 7. **Chạy G0 chẩn đoán S1** → xuất 3 biểu đồ chẩn đoán. DỪNG cho tôi xem trước khi chạy tiếp.
 8. Sau khi tôi xác nhận, chạy G1–G4, xuất đồ thị + Excel.
 
-**Hãy hỏi lại tôi nếu bất kỳ công thức hay cấu hình nào chưa rõ trước khi code.**
